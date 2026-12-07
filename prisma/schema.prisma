@@ -13,11 +13,93 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Post {
-  id        String  @id @default(auto()) @map("_id") @db.ObjectId
-  title     String
-  content   String?
-  published Boolean @default(false)
+model User {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  authorId String @db.ObjectId
+  createdGroups Group[]        @relation("GroupCreator")
+  memberships   GroupMember[]
+  joinRequests  JoinRequest[]  @relation("JoinRequestUser")
+  expenses      Expense[]      @relation("ExpensePayer")
+  splits        ExpenseSplit[]
+  sessions      Session[]
+}
+
+model Group {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String?
+  inviteCode  String   @unique
+  createdBy   String   @db.ObjectId
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  creator      User          @relation("GroupCreator", fields: [createdBy], references: [id])
+  members      GroupMember[]
+  joinRequests JoinRequest[]
+  expenses     Expense[]
+}
+
+model GroupMember {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  groupId   String   @db.ObjectId
+  userId    String   @db.ObjectId
+  role      String
+  createdAt DateTime @default(now())
+
+  user  User  @relation(fields: [userId], references: [id])
+  group Group @relation(fields: [groupId], references: [id])
+}
+
+model JoinRequest {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  groupId   String   @db.ObjectId
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User  @relation("JoinRequestUser", fields: [userId], references: [id])
+  group Group @relation(fields: [groupId], references: [id])
+}
+
+model Expense {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  groupId     String   @db.ObjectId
+  description String
+  amount      Float
+  splitType   String
+  category    String
+  paidBy      String   @db.ObjectId
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  payer  User           @relation("ExpensePayer", fields: [paidBy], references: [id])
+  group  Group          @relation(fields: [groupId], references: [id])
+  splits ExpenseSplit[]
+}
+
+model ExpenseSplit {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  expenseId String @db.ObjectId
+  userId    String @db.ObjectId
+  share     Float
+
+  expense Expense @relation(fields: [expenseId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+}
+
+model Session {
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId           String    @db.ObjectId
+  refreshTokenHash String    @unique
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id])
 }
