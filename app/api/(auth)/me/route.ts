@@ -1,43 +1,14 @@
-
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
-import { getuserFromAccessToken } from "@/lib/auth";
+import { getAuthenticatedUser } from "@/lib/require-auth";
 
 export async function GET() {
     try {
-        // Get logged-in user from access token
-        const decoded = await getuserFromAccessToken();
-
-        if (!decoded) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    message: "Unauthorized. Please login."
-                },
-                { status: 401 }
-            );
-        }
-
-        // Fetch user details from database
-        const user = await prisma.user.findUnique({
-            where: {
-                id: decoded.userId
-            },
-            select: {
-                id: true,
-                name: true,
-                email: true,
-                createdAt: true
-            }
-        });
+        const user = await getAuthenticatedUser();
 
         if (!user) {
             return NextResponse.json(
-                {
-                    success: false,
-                    message: "User not found"
-                },
-                { status: 404 }
+                { success: false, message: "Unauthorized" },
+                { status: 401 }
             );
         }
 
@@ -47,13 +18,10 @@ export async function GET() {
         });
 
     } catch (error) {
-        console.error("Get user error:", error);
+        console.error("Auth error:", error);
 
         return NextResponse.json(
-            {
-                success: false,
-                message: "Internal server error"
-            },
+            { success: false, message: "Internal server error" },
             { status: 500 }
         );
     }
