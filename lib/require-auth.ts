@@ -26,7 +26,6 @@ export async function getAuthenticatedUser() {
     return user;
 }
 
-// For protected pages
 export async function requireAuth() {
     const user = await getAuthenticatedUser();
 
