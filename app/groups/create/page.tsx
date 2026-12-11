@@ -59,7 +59,7 @@ export default function CreateGroup() {
             setName("");
             setDescription("");
         } catch (error) {
-            console.error("Create group error:", error);
+            console.log("Create group error:", error);
             setMessage("Something went wrong. Please try again.");
         } finally {
             setLoading(false);
@@ -249,8 +249,8 @@ export default function CreateGroup() {
 
                             {message && (
                                 <div className={`mt-5 rounded-xl border p-4 text-sm ${success
-                                        ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                                        : "border-rose-200 bg-rose-50 text-rose-700"
+                                    ? "border-emerald-200 bg-emerald-50 text-emerald-800"
+                                    : "border-rose-200 bg-rose-50 text-rose-700"
                                     }`}>
                                     {message}
                                 </div>
