@@ -1,238 +1,327 @@
-import Navbar from './components/Navbar';
-import Link from 'next/link';
+
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import Navbar from "../app/components/Navbar"
+import Dashboard from "../app/components/Dashboard"
+
+
+type User = {
+  id: string;
+  name: string;
+  email: string;
+};
 
 export default function Home() {
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function checkUser() {
+      try {
+        const response = await fetch("/api/me", {
+          credentials: "include",
+          cache: "no-store",
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          setUser(data.success && data.user ? data.user : null);
+        } else {
+          setUser(null);
+        }
+      } catch (error) {
+        console.error("Authentication check failed:", error);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    checkUser();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-violet-200 border-t-violet-600" />
+      </div>
+    );
+  }
+
+  if (user) {
+    return <Dashboard user={user} />;
+  }
+
   return (
-    <>
-      <main className="min-h-screen bg-[#F8F9FF] text-slate-900">
+    <main className="min-h-screen overflow-hidden bg-white text-slate-900">
+      <Navbar />
 
-        <Navbar />
+      {/* Hero section */}
+      <section className="relative bg-gradient-to-br from-[#f7f5ff] via-white to-[#eeeaff]">
+        <div className="absolute -right-32 -top-32 h-96 w-96 rounded-full bg-violet-200/40 blur-3xl" />
+        <div className="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-indigo-200/30 blur-3xl" />
 
-        {/* HERO SECTION */}
-        <section className="max-w-7xl mx-auto px-6 pt-16 pb-14">
+        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-6 py-20 md:grid-cols-2 md:px-10 md:py-28">
+          <div>
+            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-violet-200 bg-white px-4 py-2 text-sm font-semibold text-violet-700 shadow-sm">
+              <span className="h-2 w-2 rounded-full bg-violet-500" />
+              Smart expense sharing made simple
+            </div>
 
-          <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-[#171B4D] via-[#302A82] to-[#5B45D6] px-8 py-14 md:px-16 md:py-20">
-
-            {/* Decorative circles */}
-            <div className="absolute -top-24 -right-16 w-80 h-80 rounded-full bg-white/10 blur-2xl" />
-            <div className="absolute -bottom-32 right-1/3 w-72 h-72 rounded-full bg-indigo-400/20 blur-3xl" />
-
-            <div className="relative z-10 max-w-2xl">
-
-              <span className="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-indigo-100 px-4 py-2 rounded-full text-sm mb-7">
-                <span className="w-2 h-2 bg-green-400 rounded-full" />
-                Simplify shared expenses
+            <h1 className="text-5xl font-extrabold leading-tight tracking-tight text-slate-950 md:text-6xl">
+              Every expense.
+              <br />
+              Every friend.
+              <br />
+              <span className="bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent">
+                Perfectly Split.
               </span>
+            </h1>
 
-              <h1 className="text-4xl md:text-6xl font-extrabold text-white leading-tight">
-                Money matters.
-                <br />
-                <span className="text-indigo-300">
-                  Friendship matters more.
+            <p className="mt-7 max-w-xl text-lg leading-8 text-slate-600">
+              Sharing expenses shouldn't be complicated. Create groups,
+              track who paid, split bills fairly, and keep everyone on
+              the same page with Splitter.
+            </p>
+
+            <div className="mt-9 flex flex-wrap gap-4">
+              <Link
+                href="/register"
+                className="rounded-xl bg-violet-600 px-8 py-4 font-semibold text-white shadow-lg shadow-violet-200 transition hover:-translate-y-1 hover:bg-violet-700"
+              >
+                Get Started Free →
+              </Link>
+
+              <Link
+                href="/login"
+                className="rounded-xl border border-slate-300 bg-white px-8 py-4 font-semibold text-slate-800 transition hover:border-violet-400 hover:text-violet-700"
+              >
+                Login to Account
+              </Link>
+            </div>
+
+            <div className="mt-10 flex flex-wrap gap-7 text-sm text-slate-500">
+              <span>✓ Easy group management</span>
+              <span>✓ Fair expense splitting</span>
+              <span>✓ Clear balances</span>
+            </div>
+          </div>
+
+          {/* Expense preview */}
+          <div className="relative mx-auto w-full max-w-lg">
+            <div className="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-violet-300/40 to-indigo-300/40 blur-2xl" />
+
+            <div className="relative rounded-3xl border border-white bg-white p-6 shadow-2xl shadow-violet-200/60 md:p-8">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-slate-500">
+                    Group expenses
+                  </p>
+                  <h2 className="mt-1 text-2xl font-bold text-slate-900">
+                    Goa Trip 🌴
+                  </h2>
+                </div>
+                <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                  Example
                 </span>
-              </h1>
-
-              <p className="text-indigo-100 text-base md:text-lg mt-6 leading-relaxed max-w-xl">
-                Split expenses, manage group spending and keep
-                everyone on the same page. No more awkward
-                calculations or confusion.
-              </p>
-
-              <div className="flex flex-wrap gap-4 mt-9">
-                <Link
-                  href="/groups/create"
-                  className="bg-white text-indigo-700 px-7 py-3.5 rounded-xl font-bold hover:bg-indigo-50 transition shadow-xl"
-                >
-                  Explore Dashboard →
-                </Link>
-
-                <Link
-                  href="/#features"
-                  className="border border-white/30 text-white px-7 py-3.5 rounded-xl font-semibold hover:bg-white/10 transition"
-                >
-                  Discover Features
-                </Link>
               </div>
-            </div>
 
-            {/* Floating illustration */}
-            <div className="hidden lg:flex absolute right-12 top-1/2 -translate-y-1/2 w-80 h-80 rounded-[36px] bg-white/10 border border-white/20 backdrop-blur-xl items-center justify-center rotate-3">
-              <div className="bg-white rounded-3xl p-7 w-64 shadow-2xl -rotate-3">
-                <div className="flex justify-between items-center mb-6">
-                  <span className="font-bold text-slate-800">Trip expenses</span>
-                  <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded-full">Active</span>
-                </div>
+              <div className="mt-7 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 p-6 text-white">
+                <p className="text-sm text-violet-100">Total group spending</p>
+                <p className="mt-2 text-4xl font-bold">₹12,500</p>
+                <p className="mt-2 text-sm text-violet-100">
+                  Shared across 4 friends
+                </p>
+              </div>
 
-                <div className="text-xs text-slate-500">Total group spending</div>
-                <div className="text-3xl font-extrabold text-slate-900 mt-1">₹12,500</div>
+              <div className="mt-7 space-y-5">
+                {[
+                  { name: "Hotel booking", amount: "₹6,000", icon: "🏨" },
+                  { name: "Food & dining", amount: "₹3,500", icon: "🍕" },
+                  { name: "Travel", amount: "₹2,000", icon: "🚕" },
+                  { name: "Activities", amount: "₹1,000", icon: "🎟️" },
+                ].map((item) => (
+                  <div
+                    key={item.name}
+                    className="flex items-center justify-between"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-50 text-xl">
+                        {item.icon}
+                      </div>
+                      <span className="font-medium text-slate-700">
+                        {item.name}
+                      </span>
+                    </div>
+                    <span className="font-bold text-slate-900">
+                      {item.amount}
+                    </span>
+                  </div>
+                ))}
+              </div>
 
-                <div className="flex -space-x-3 mt-6">
-                  <div className="w-10 h-10 rounded-full bg-indigo-500 border-4 border-white flex items-center justify-center text-white text-xs font-bold">A</div>
-                  <div className="w-10 h-10 rounded-full bg-pink-500 border-4 border-white flex items-center justify-center text-white text-xs font-bold">B</div>
-                  <div className="w-10 h-10 rounded-full bg-amber-500 border-4 border-white flex items-center justify-center text-white text-xs font-bold">C</div>
-                  <div className="w-10 h-10 rounded-full bg-slate-200 border-4 border-white flex items-center justify-center text-slate-700 text-xs font-bold">+2</div>
-                </div>
-
-                <div className="border-t border-slate-100 mt-6 pt-4 flex justify-between text-sm">
-                  <span className="text-slate-500">Members</span>
-                  <span className="font-bold text-slate-800">5 people</span>
+              <div className="mt-7 border-t border-slate-100 pt-5">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-slate-500">
+                    Equal share per person
+                  </span>
+                  <span className="text-xl font-bold text-violet-700">
+                    ₹3,125
+                  </span>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
 
-        {/* DASHBOARD STATS */}
-        <section className="max-w-7xl mx-auto px-6 pb-12">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-
-            <div className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm">
-              <div className="flex justify-between items-center">
-                <p className="text-sm text-slate-500 font-medium">My Groups</p>
-                <span className="text-2xl">👥</span>
-              </div>
-              <h2 className="text-3xl font-extrabold mt-3">0</h2>
-              <p className="text-xs text-slate-400 mt-2">Groups you're a member of</p>
-            </div>
-
-            <div className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm">
-              <div className="flex justify-between items-center">
-                <p className="text-sm text-slate-500 font-medium">Total Expenses</p>
-                <span className="text-2xl">💳</span>
-              </div>
-              <h2 className="text-3xl font-extrabold mt-3">₹0</h2>
-              <p className="text-xs text-slate-400 mt-2">Your shared spending</p>
-            </div>
-
-            <div className="bg-white border border-slate-100 rounded-2xl p-6 shadow-sm">
-              <div className="flex justify-between items-center">
-                <p className="text-sm text-slate-500 font-medium">Pending Requests</p>
-                <span className="text-2xl">🔔</span>
-              </div>
-              <h2 className="text-3xl font-extrabold mt-3">0</h2>
-              <p className="text-xs text-slate-400 mt-2">Requests awaiting approval</p>
-            </div>
-
-          </div>
-        </section>
-
-        {/* GROUP SECTION */}
-        <section id="groups" className="max-w-7xl mx-auto px-6 py-10">
-
-          <div className="flex flex-wrap justify-between items-center gap-4 mb-7">
-            <div>
-              <p className="text-indigo-600 text-sm font-bold uppercase tracking-wider">Your workspace</p>
-              <h2 className="text-3xl font-extrabold mt-2">My Groups</h2>
-              <p className="text-slate-500 mt-2">All your shared expense groups in one place.</p>
-            </div>
-          </div>
-
-          <div className="bg-white border border-slate-200 rounded-3xl p-10 md:p-16 text-center shadow-sm">
-
-            <div className="w-20 h-20 mx-auto rounded-3xl bg-indigo-50 flex items-center justify-center text-4xl">
-              👥
-            </div>
-
-            <h3 className="text-xl font-bold mt-6">
-              Your journey starts here!
-            </h3>
-
-            <p className="text-slate-500 max-w-md mx-auto mt-3 leading-relaxed">
-              You don't have any groups yet. Create a group
-              for your friends, trips or shared living expenses.
-            </p>
-
-            <p className="text-sm text-indigo-600 font-semibold mt-6">
-              Your groups will appear here once you create or join one.
-            </p>
-
-          </div>
-        </section>
-
-        {/* FEATURES */}
-        <section id="features" className="bg-white border-y border-slate-100 mt-12">
-          <div className="max-w-7xl mx-auto px-6 py-16">
-
-            <div className="text-center max-w-2xl mx-auto mb-12">
-              <p className="text-indigo-600 font-bold text-sm uppercase tracking-wider">Why Splitter?</p>
-              <h2 className="text-3xl md:text-4xl font-extrabold mt-3">
-                Everything shared. Everything clear.
-              </h2>
-              <p className="text-slate-500 mt-4">
-                Simple tools to make managing shared money easier.
+            <div className="absolute -bottom-6 -left-6 hidden rounded-2xl border border-violet-100 bg-white p-4 shadow-xl sm:block">
+              <p className="text-xs text-slate-500">Simple & transparent</p>
+              <p className="mt-1 font-bold text-green-600">
+                ✓ Everyone stays updated
               </p>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-
-              <div className="p-7 rounded-3xl bg-indigo-50/70 border border-indigo-100">
-                <div className="text-3xl">🧾</div>
-                <h3 className="font-bold text-lg mt-5">Track Expenses</h3>
-                <p className="text-slate-600 text-sm leading-relaxed mt-2">
-                  Keep every group expense organised and easy to review.
-                </p>
-              </div>
-
-              <div className="p-7 rounded-3xl bg-purple-50 border border-purple-100">
-                <div className="text-3xl">⚖️</div>
-                <h3 className="font-bold text-lg mt-5">Smart Splitting</h3>
-                <p className="text-slate-600 text-sm leading-relaxed mt-2">
-                  Divide expenses equally or choose custom shares for members.
-                </p>
-              </div>
-
-              <div className="p-7 rounded-3xl bg-blue-50 border border-blue-100">
-                <div className="text-3xl">🤝</div>
-                <h3 className="font-bold text-lg mt-5">Stay Transparent</h3>
-                <p className="text-slate-600 text-sm leading-relaxed mt-2">
-                  Keep group members, requests and balances organised.
-                </p>
-              </div>
-
-            </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* HOW IT WORKS */}
-        <section id="how-it-works" className="max-w-7xl mx-auto px-6 py-16">
-          <div className="text-center mb-12">
-            <p className="text-indigo-600 font-bold text-sm uppercase tracking-wider">Getting started</p>
-            <h2 className="text-3xl font-extrabold mt-3">Three simple steps</h2>
+      {/* Features */}
+      <section id="features" className="px-6 py-24 md:px-10">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="font-semibold uppercase tracking-widest text-violet-600">
+              Why Splitter?
+            </p>
+            <h2 className="mt-3 text-3xl font-extrabold text-slate-950 md:text-4xl">
+              Everything you need to split expenses
+            </h2>
+            <p className="mt-4 text-slate-500">
+              Spend more time enjoying moments and less time calculating bills.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="mt-14 grid gap-7 md:grid-cols-3">
             {[
-              { number: "01", title: "Create a group", description: "Start a group for a trip, home or any shared activity." },
-              { number: "02", title: "Invite your people", description: "Share an invitation link and approve join requests." },
-              { number: "03", title: "Split expenses", description: "Add expenses and see how much everyone owes." }
-            ].map((step) => (
-              <div key={step.number} className="text-center p-7">
-                <div className="w-14 h-14 mx-auto bg-indigo-600 text-white rounded-2xl flex items-center justify-center font-extrabold text-lg shadow-lg shadow-indigo-200">
-                  {step.number}
+              {
+                icon: "👥",
+                title: "Create Groups",
+                description:
+                  "Create groups for trips, roommates, events, or everyday shared expenses.",
+              },
+              {
+                icon: "⚖️",
+                title: "Split Fairly",
+                description:
+                  "Divide expenses equally or assign custom shares to group members.",
+              },
+              {
+                icon: "📊",
+                title: "Track Balances",
+                description:
+                  "Keep track of contributions and see who owes what.",
+              },
+            ].map((feature) => (
+              <div
+                key={feature.title}
+                className="rounded-3xl border border-slate-100 bg-white p-8 shadow-sm transition hover:-translate-y-2 hover:border-violet-200 hover:shadow-xl hover:shadow-violet-100"
+              >
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100 text-3xl">
+                  {feature.icon}
                 </div>
-                <h3 className="font-bold text-xl mt-5">{step.title}</h3>
-                <p className="text-slate-500 text-sm mt-3 leading-relaxed">
+                <h3 className="mt-6 text-xl font-bold text-slate-900">
+                  {feature.title}
+                </h3>
+                <p className="mt-3 leading-7 text-slate-500">
+                  {feature.description}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section
+        id="how-it-works"
+        className="bg-slate-50 px-6 py-24 md:px-10"
+      >
+        <div className="mx-auto max-w-7xl">
+          <div className="text-center">
+            <p className="font-semibold uppercase tracking-widest text-violet-600">
+              Getting started
+            </p>
+            <h2 className="mt-3 text-3xl font-extrabold text-slate-950 md:text-4xl">
+              Three simple steps
+            </h2>
+          </div>
+
+          <div className="mt-14 grid gap-8 md:grid-cols-3">
+            {[
+              {
+                number: "01",
+                title: "Create an account",
+                description: "Register and set up your personal account.",
+              },
+              {
+                number: "02",
+                title: "Create a group",
+                description:
+                  "Invite friends and approve their requests to join.",
+              },
+              {
+                number: "03",
+                title: "Add & split expenses",
+                description:
+                  "Record payments and share costs equally or your way.",
+              },
+            ].map((step) => (
+              <div
+                key={step.number}
+                className="rounded-3xl bg-white p-8 shadow-sm"
+              >
+                <span className="text-5xl font-black text-violet-200">
+                  {step.number}
+                </span>
+                <h3 className="mt-5 text-xl font-bold text-slate-900">
+                  {step.title}
+                </h3>
+                <p className="mt-3 leading-7 text-slate-500">
                   {step.description}
                 </p>
               </div>
             ))}
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* FOOTER */}
-        <footer className="bg-[#171B4D] text-white">
-          <div className="max-w-7xl mx-auto px-6 py-8 flex flex-col md:flex-row justify-between items-center gap-4">
-            <h2 className="text-xl font-extrabold">Splitter.</h2>
-            <p className="text-sm text-indigo-200">
-              Share expenses, not confusion.
-            </p>
-            <p className="text-xs text-indigo-300">
-              © 2026 Splitter. All rights reserved.
-            </p>
-          </div>
-        </footer>
+      {/* CTA */}
+      <section className="px-6 py-24">
+        <div className="mx-auto max-w-5xl rounded-[2rem] bg-gradient-to-r from-violet-700 to-indigo-700 px-7 py-16 text-center text-white shadow-2xl shadow-violet-200 md:px-16">
+          <h2 className="text-3xl font-extrabold md:text-4xl">
+            Ready to make sharing expenses easier?
+          </h2>
+          <p className="mx-auto mt-5 max-w-xl leading-7 text-violet-100">
+            Bring your group together and manage shared expenses without
+            the confusion.
+          </p>
+          <Link
+            href="/register"
+            className="mt-8 inline-block rounded-xl bg-white px-8 py-4 font-bold text-violet-700 transition hover:-translate-y-1 hover:bg-violet-50"
+          >
+            Create Your Free Account →
+          </Link>
+        </div>
+      </section>
 
-      </main>
-    </>
-  )
+      {/* Footer */}
+      <footer className="border-t border-slate-100 px-6 py-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 text-sm text-slate-500 md:flex-row">
+          <p>
+            <span className="font-bold text-violet-700">Splitter</span>
+            {" "}— Making shared expenses simple.
+          </p>
+          <p>© {new Date().getFullYear()} Splitter. All rights reserved.</p>
+        </div>
+      </footer>
+    </main>
+  );
 }

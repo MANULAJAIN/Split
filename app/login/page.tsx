@@ -50,7 +50,7 @@ export default function LoginPage() {
             }
 
             // Login successful
-            router.push("/groups/create");
+            router.push("/");
             router.refresh();
 
         } catch (err) {
