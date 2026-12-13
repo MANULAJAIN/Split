@@ -76,3 +76,65 @@ export async function POST(req: NextRequest) {
     }
 
 }
+
+export async function GET() {
+    try {
+        const user = await getAuthenticatedUser();
+
+        if (!user) {
+            return NextResponse.json(
+                { message: "Unauthorised. Please login." },
+                { status: 401 }
+            );
+        }
+
+        const groups = await prisma.group.findMany({
+            where: {
+                members: {
+                    some: {
+                        userId: user.id,
+                    },
+                },
+            },
+            include: {
+                members: {
+                    select: {
+                        id: true,
+                        role: true,
+                        user: {
+                            select: {
+                                id: true,
+                                name: true,
+                                email: true,
+                            },
+                        },
+                    },
+                },
+                _count: {
+                    select: {
+                        members: true,
+                    },
+                },
+            },
+            orderBy: {
+                createdAt: "desc",
+            },
+        });
+
+        return NextResponse.json(
+            {
+                message: "Groups fetched successfully",
+                groups,
+            },
+            { status: 200 }
+        );
+
+    } catch (error) {
+        console.error("Fetch groups error:", error);
+
+        return NextResponse.json(
+            { message: "Unable to fetch groups." },
+            { status: 500 }
+        );
+    }
+}

@@ -4,12 +4,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Sidebar from "./Sidebar"
 
 type User = {
     id: string;
     name: string;
     email: string;
 };
+
 
 type DashboardProps = {
     user: User;
@@ -47,70 +49,7 @@ export default function Dashboard({ user }: DashboardProps) {
         <div className="min-h-screen bg-[#f7f8fc] text-slate-800 md:flex">
 
             {/* Sidebar */}
-            <aside className="flex w-full flex-col bg-[#17152e] text-white md:fixed md:inset-y-0 md:w-64">
-
-                <div className="flex items-center justify-between border-b border-white/10 px-7 py-6">
-                    <Link href="/" className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-600 text-xl font-bold">
-                            S
-                        </div>
-                        <span className="text-2xl font-bold tracking-tight">
-                            Splitter<span className="text-violet-400">.</span>
-                        </span>
-                    </Link>
-                </div>
-
-                <nav className="flex flex-wrap gap-2 p-4 md:flex-1 md:flex-col">
-                    <p className="hidden px-4 pb-3 pt-5 text-xs font-semibold uppercase tracking-widest text-slate-400 md:block">
-                        Workspace
-                    </p>
-
-                    <Link
-                        href="/"
-                        className="flex items-center gap-3 rounded-xl bg-violet-600 px-4 py-3 font-medium text-white shadow-lg shadow-violet-950/30"
-                    >
-                        <span>▦</span> Overview
-                    </Link>
-
-                    <Link
-                        href="/groups/create"
-                        className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-300 transition hover:bg-white/10 hover:text-white"
-                    >
-                        <span>👥</span> Create Group
-                    </Link>
-
-                    <div className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-500">
-                        <span>💳</span> Expenses
-                        <span className="ml-auto text-xs">Soon</span>
-                    </div>
-
-                    <div className="flex items-center gap-3 rounded-xl px-4 py-3 text-slate-500">
-                        <span>📊</span> Balances
-                        <span className="ml-auto text-xs">Soon</span>
-                    </div>
-
-                    <div className="hidden flex-1 md:block" />
-
-                    <div className="hidden rounded-2xl border border-white/10 bg-white/5 p-4 md:block">
-                        <p className="font-semibold">Sharing made simple</p>
-                        <p className="mt-2 text-sm leading-6 text-slate-400">
-                            Keep your group expenses organised in one place.
-                        </p>
-                    </div>
-                </nav>
-
-                <div className="hidden border-t border-white/10 p-5 md:block">
-                    <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-violet-500 font-bold">
-                            {firstName.charAt(0).toUpperCase()}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                            <p className="truncate text-sm font-semibold">{user.name}</p>
-                            <p className="truncate text-xs text-slate-400">{user.email}</p>
-                        </div>
-                    </div>
-                </div>
-            </aside>
+            <Sidebar user={user} active="overview" />
 
             {/* Main content */}
             <main className="min-w-0 flex-1 md:ml-64">
