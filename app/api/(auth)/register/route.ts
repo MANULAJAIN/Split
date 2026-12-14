@@ -84,7 +84,7 @@ export async function POST(req: NextRequest) {
             {
                 success: true,
                 message: "Registration successful",
-                user,
+                user:user,
             },
             { status: 201 }
         );

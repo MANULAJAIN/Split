@@ -10,6 +10,7 @@ import Sidebar from "@/app/components/Sidebar"
 export default function CreateGroup() {
     const [name, setName] = useState("");
     const [description, setDescription] = useState("");
+    const [initialContribution, setInitialContribution] = useState("");
     const [loading, setLoading] = useState(false);
     const [inviteLink, setInviteLink] = useState("");
     const [message, setMessage] = useState("");
@@ -42,6 +43,9 @@ export default function CreateGroup() {
                     name: name.trim(),
                     description: description.trim(),
                     inviteCode,
+                    initialContribution: initialContribution
+                        ? Number(initialContribution)
+                        : null,
                 }),
             });
 
@@ -60,6 +64,7 @@ export default function CreateGroup() {
 
             setName("");
             setDescription("");
+            setInitialContribution("");
         } catch (error) {
             console.log("Create group error:", error);
             setMessage("Something went wrong. Please try again.");
@@ -287,6 +292,37 @@ export default function CreateGroup() {
                                             {description.length}/250
                                         </p>
                                     </div>
+
+
+                                    <div>
+                                        <label className="mb-2 block text-sm font-bold text-slate-700">
+                                            Initial Contribution
+                                            <span className="ml-2 font-normal text-slate-400">
+                                                (Optional)
+                                            </span>
+                                        </label>
+
+                                        <div className="relative">
+                                            <span className="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-slate-500">
+                                                ₹
+                                            </span>
+
+                                            <input
+                                                type="number"
+                                                min="0.01"
+                                                step="0.01"
+                                                value={initialContribution}
+                                                onChange={(e) => setInitialContribution(e.target.value)}
+                                                placeholder="Enter initial amount"
+                                                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3.5 pl-10 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-violet-500 focus:bg-white focus:ring-4 focus:ring-violet-100"
+                                            />
+                                        </div>
+
+                                        <p className="mt-2 text-xs text-slate-400">
+                                            Leave this empty if members don't need to make an initial contribution.
+                                        </p>
+                                    </div>
+
 
                                     <div className="rounded-2xl border border-violet-100 bg-violet-50/70 p-4">
                                         <div className="flex items-start gap-3">

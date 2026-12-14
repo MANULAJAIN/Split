@@ -30,13 +30,14 @@ model User {
 }
 
 model Group {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  name        String
-  description String?
-  inviteCode  String   @unique
-  createdBy   String   @db.ObjectId
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
+  name                String
+  description         String?
+  inviteCode          String   @unique
+  initialContribution Float?
+  createdBy           String   @db.ObjectId
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
   creator      User          @relation("GroupCreator", fields: [createdBy], references: [id])
   members      GroupMember[]

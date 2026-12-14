@@ -1,10 +1,10 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Sidebar from "./Sidebar"
+import Sidebar from "./Sidebar";
 
 type User = {
     id: string;
@@ -12,6 +12,25 @@ type User = {
     email: string;
 };
 
+type Group = {
+    id: string;
+    name: string;
+    description: string | null;
+    inviteCode: string;
+    createdAt: string;
+    members: {
+        id: string;
+        role: string;
+        user: {
+            id: string;
+            name: string;
+            email: string;
+        };
+    }[];
+    _count: {
+        members: number;
+    };
+};
 
 type DashboardProps = {
     user: User;
@@ -19,7 +38,41 @@ type DashboardProps = {
 
 export default function Dashboard({ user }: DashboardProps) {
     const router = useRouter();
+
     const [loggingOut, setLoggingOut] = useState(false);
+    const [groups, setGroups] = useState<Group[]>([]);
+    const [loadingGroups, setLoadingGroups] = useState(true);
+    const [groupError, setGroupError] = useState("");
+
+    useEffect(() => {
+        async function fetchGroups() {
+            try {
+                const response = await fetch("/api/groups", {
+                    method: "GET",
+                    credentials: "include",
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Unable to fetch groups.");
+                }
+
+                setGroups(data.groups || []);
+            } catch (error) {
+                console.error("Fetch groups:", error);
+                setGroupError(
+                    error instanceof Error
+                        ? error.message
+                        : "Something went wrong."
+                );
+            } finally {
+                setLoadingGroups(false);
+            }
+        }
+
+        fetchGroups();
+    }, []);
 
     async function handleLogout() {
         try {
@@ -48,10 +101,8 @@ export default function Dashboard({ user }: DashboardProps) {
     return (
         <div className="min-h-screen bg-[#f7f8fc] text-slate-800 md:flex">
 
-            {/* Sidebar */}
             <Sidebar user={user} active="overview" />
 
-            {/* Main content */}
             <main className="min-w-0 flex-1 md:ml-64">
 
                 {/* Top bar */}
@@ -106,7 +157,7 @@ export default function Dashboard({ user }: DashboardProps) {
                                 href="/groups/create"
                                 className="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 font-bold text-violet-800 transition hover:-translate-y-1 hover:bg-violet-50"
                             >
-                                Create your first group <span>→</span>
+                                Create a group <span>→</span>
                             </Link>
                         </div>
                     </section>
@@ -123,50 +174,64 @@ export default function Dashboard({ user }: DashboardProps) {
                         </div>
 
                         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
-                            {[
-                                {
-                                    icon: "👥",
-                                    title: "My Groups",
-                                    value: "—",
-                                    note: "Your joined groups",
-                                    color: "bg-violet-100",
-                                },
-                                {
-                                    icon: "💰",
-                                    title: "Total Expenses",
-                                    value: "—",
-                                    note: "Your recorded expenses",
-                                    color: "bg-blue-100",
-                                },
-                                {
-                                    icon: "⚖️",
-                                    title: "Your Balance",
-                                    value: "—",
-                                    note: "Your overall balance",
-                                    color: "bg-emerald-100",
-                                },
-                            ].map((item) => (
-                                <div
-                                    key={item.title}
-                                    className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
-                                >
-                                    <div className="flex items-center justify-between">
-                                        <div>
-                                            <p className="text-sm font-medium text-slate-500">
-                                                {item.title}
-                                            </p>
-                                            <p className="mt-3 text-3xl font-extrabold text-slate-900">
-                                                {item.value}
-                                            </p>
-                                        </div>
 
-                                        <div className={`flex h-14 w-14 items-center justify-center rounded-2xl text-2xl ${item.color}`}>
-                                            {item.icon}
-                                        </div>
+                            <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-sm font-medium text-slate-500">
+                                            My Groups
+                                        </p>
+                                        <p className="mt-3 text-3xl font-extrabold text-slate-900">
+                                            {loadingGroups ? "..." : groups.length}
+                                        </p>
                                     </div>
-                                    <p className="mt-4 text-xs text-slate-400">{item.note}</p>
+                                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100 text-2xl">
+                                        👥
+                                    </div>
                                 </div>
-                            ))}
+                                <p className="mt-4 text-xs text-slate-400">
+                                    Your joined groups
+                                </p>
+                            </div>
+
+                            <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-sm font-medium text-slate-500">
+                                            Total Expenses
+                                        </p>
+                                        <p className="mt-3 text-3xl font-extrabold text-slate-900">
+                                            —
+                                        </p>
+                                    </div>
+                                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-2xl">
+                                        💰
+                                    </div>
+                                </div>
+                                <p className="mt-4 text-xs text-slate-400">
+                                    Your recorded expenses
+                                </p>
+                            </div>
+
+                            <div className="rounded-2xl border border-slate-100 bg-white p-6 shadow-sm">
+                                <div className="flex items-center justify-between">
+                                    <div>
+                                        <p className="text-sm font-medium text-slate-500">
+                                            Your Balance
+                                        </p>
+                                        <p className="mt-3 text-3xl font-extrabold text-slate-900">
+                                            —
+                                        </p>
+                                    </div>
+                                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-2xl">
+                                        ⚖️
+                                    </div>
+                                </div>
+                                <p className="mt-4 text-xs text-slate-400">
+                                    Your overall balance
+                                </p>
+                            </div>
+
                         </div>
                     </section>
 
@@ -175,6 +240,7 @@ export default function Dashboard({ user }: DashboardProps) {
 
                         {/* Groups */}
                         <div className="rounded-2xl border border-slate-100 bg-white p-7 shadow-sm lg:col-span-2">
+
                             <div className="flex flex-wrap items-center justify-between gap-3">
                                 <div>
                                     <h2 className="text-xl font-bold text-slate-900">
@@ -193,23 +259,80 @@ export default function Dashboard({ user }: DashboardProps) {
                                 </Link>
                             </div>
 
-                            <div className="mt-8 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 px-5 py-12 text-center">
-                                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-100 text-3xl">
-                                    👥
-                                </div>
-                                <h3 className="mt-5 text-lg font-bold text-slate-800">
-                                    Your groups will appear here
-                                </h3>
-                                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
-                                    Start by creating a group for your friends, family,
-                                    roommates, or next trip.
-                                </p>
-                                <Link
-                                    href="/groups/create"
-                                    className="mt-6 inline-flex rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-700"
-                                >
-                                    Create a Group
-                                </Link>
+                            <div className="mt-8">
+
+                                {loadingGroups ? (
+                                    <p className="py-10 text-center text-slate-500">
+                                        Loading your groups...
+                                    </p>
+                                ) : groupError ? (
+                                    <p className="py-10 text-center text-red-500">
+                                        {groupError}
+                                    </p>
+                                ) : groups.length === 0 ? (
+                                    <div className="rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50 px-5 py-12 text-center">
+                                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-violet-100 text-3xl">
+                                            👥
+                                        </div>
+
+                                        <h3 className="mt-5 text-lg font-bold text-slate-800">
+                                            No groups yet
+                                        </h3>
+
+                                        <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
+                                            Create your first group for friends, family,
+                                            roommates, or your next trip.
+                                        </p>
+
+                                        <Link
+                                            href="/groups/create"
+                                            className="mt-6 inline-flex rounded-xl bg-violet-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-violet-700"
+                                        >
+                                            Create a Group
+                                        </Link>
+                                    </div>
+                                ) : (
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        {groups.map((group) => (
+                                            <div
+                                                key={group.id}
+                                                className="rounded-2xl border border-slate-100 bg-slate-50 p-5 transition hover:border-violet-200 hover:shadow-md"
+                                            >
+                                                <div className="flex items-start justify-between gap-3">
+                                                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-100 text-xl">
+                                                        👥
+                                                    </div>
+
+                                                    <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
+                                                        {group.members.some(
+                                                            (member) => member.user.id === user.id &&
+                                                            member.role === "ADMIN"
+                                                        ) ? "Admin" : "Member"}
+                                                    </span>
+                                                </div>
+
+                                                <h3 className="mt-4 text-lg font-bold text-slate-900">
+                                                    {group.name}
+                                                </h3>
+
+                                                <p className="mt-2 min-h-10 text-sm text-slate-500">
+                                                    {group.description || "No description added."}
+                                                </p>
+
+                                                <div className="mt-5 flex items-center justify-between border-t border-slate-200 pt-4">
+                                                    <span className="text-sm text-slate-500">
+                                                        👤 {group._count.members} members
+                                                    </span>
+
+                                                    <span className="text-xs text-slate-400">
+                                                        {new Date(group.createdAt).toLocaleDateString()}
+                                                    </span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+
                             </div>
                         </div>
 
