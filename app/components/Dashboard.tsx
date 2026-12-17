@@ -41,6 +41,8 @@ export default function Dashboard({ user }: DashboardProps) {
 
     const [loggingOut, setLoggingOut] = useState(false);
     const [groups, setGroups] = useState<Group[]>([]);
+    const [inviteLink, setInviteLink] = useState("");
+    const [joinError, setJoinError] = useState("");
     const [loadingGroups, setLoadingGroups] = useState(true);
     const [groupError, setGroupError] = useState("");
 
@@ -95,6 +97,34 @@ export default function Dashboard({ user }: DashboardProps) {
             setLoggingOut(false);
         }
     }
+
+    async function handleViewInvitation() {
+        setJoinError("");
+
+        const link = inviteLink.trim();
+
+        if (!link) {
+            setJoinError("Please paste an invitation link.");
+            return;
+        }
+
+        try {
+            const url = new URL(link);
+
+            const match = url.pathname.match(/^\/join\/([^/]+)\/?$/);
+
+            if (!match) {
+                setJoinError("Please enter a valid Splitter invitation link.");
+                return;
+            }
+
+            router.push(`/join/${encodeURIComponent(match[1])}`);
+        } catch {
+            setJoinError("Please enter a valid invitation URL.");
+        }
+    }
+
+
 
     const firstName = user.name?.split(" ")[0] || "there";
 
@@ -306,7 +336,7 @@ export default function Dashboard({ user }: DashboardProps) {
                                                     <span className="rounded-full bg-violet-100 px-3 py-1 text-xs font-semibold text-violet-700">
                                                         {group.members.some(
                                                             (member) => member.user.id === user.id &&
-                                                            member.role === "ADMIN"
+                                                                member.role === "ADMIN"
                                                         ) ? "Admin" : "Member"}
                                                     </span>
                                                 </div>
@@ -379,6 +409,47 @@ export default function Dashboard({ user }: DashboardProps) {
                                         </span>
                                     </span>
                                 </Link>
+                            </div>
+                            {/* Join Group */}
+                            <div className="mt-7 rounded-2xl border border-blue-100 bg-blue-50/60 p-5">
+                                <div className="flex items-center gap-3">
+                                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-xl">
+                                        🔗
+                                    </div>
+
+                                    <div>
+                                        <h3 className="font-bold text-slate-900">
+                                            Join a Group
+                                        </h3>
+                                        <p className="mt-1 text-xs text-slate-500">
+                                            Have an invitation link?
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <input
+                                    type="url"
+                                    value={inviteLink}
+                                    onChange={(e) => setInviteLink(e.target.value)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === "Enter") handleViewInvitation();
+                                    }}
+                                    placeholder="Paste invitation link here"
+                                    className="mt-5 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-800 outline-none transition focus:border-violet-500 focus:ring-2 focus:ring-violet-100"
+                                />
+
+                                {joinError && (
+                                    <p className="mt-2 text-xs text-red-600">
+                                        {joinError}
+                                    </p>
+                                )}
+
+                                <button
+                                    onClick={handleViewInvitation}
+                                    className="mt-3 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+                                >
+                                    View Invitation →
+                                </button>
                             </div>
 
                             <div className="mt-7 rounded-2xl bg-[#f5f2ff] p-5">

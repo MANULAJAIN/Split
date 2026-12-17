@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -16,7 +16,7 @@ type Group = {
     };
 };
 
-export default function JoinGroupPage() {
+function JoinGroupContent() {
     const params = useParams<{ inviteCode: string }>();
     const router = useRouter();
 
@@ -105,7 +105,6 @@ export default function JoinGroupPage() {
                 );
                 setMessageType("success");
             }
-
         } catch (error) {
             console.error("Invitation response error:", error);
             setMessage("Something went wrong. Please try again.");
@@ -157,14 +156,10 @@ export default function JoinGroupPage() {
 
     return (
         <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f7f8fc] px-5 py-12">
-
-            {/* Background decoration */}
             <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-violet-200/40 blur-3xl" />
             <div className="absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-indigo-200/40 blur-3xl" />
 
             <div className="relative w-full max-w-xl">
-
-                {/* Brand */}
                 <div className="mb-8 text-center">
                     <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-2xl font-extrabold text-white shadow-lg shadow-violet-200">
                         S
@@ -179,10 +174,7 @@ export default function JoinGroupPage() {
                     </p>
                 </div>
 
-                {/* Invitation card */}
                 <div className="overflow-hidden rounded-[28px] border border-slate-200/80 bg-white shadow-[0_25px_70px_rgba(23,21,46,0.10)]">
-
-                    {/* Header */}
                     <div className="bg-gradient-to-br from-[#17152e] via-[#29204c] to-violet-800 px-7 py-10 text-center sm:px-10">
                         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-3xl">
                             🎉
@@ -201,9 +193,7 @@ export default function JoinGroupPage() {
                         </p>
                     </div>
 
-                    {/* Group details */}
                     <div className="p-7 sm:p-10">
-
                         <div className="text-center">
                             <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
                                 Group name
@@ -220,7 +210,6 @@ export default function JoinGroupPage() {
                             )}
                         </div>
 
-                        {/* Group information */}
                         <div className="mt-8 grid grid-cols-2 gap-3">
                             <div className="rounded-2xl bg-violet-50 p-4 text-center">
                                 <div className="text-2xl">👥</div>
@@ -243,7 +232,6 @@ export default function JoinGroupPage() {
                             </div>
                         </div>
 
-                        {/* Initial contribution - only shown when set */}
                         {group.initialContribution != null && (
                             <div className="mt-5 rounded-2xl border border-violet-200 bg-violet-50/70 p-5 text-center">
                                 <p className="text-xs font-bold uppercase tracking-wider text-violet-700">
@@ -263,7 +251,6 @@ export default function JoinGroupPage() {
                             </div>
                         )}
 
-                        {/* Message */}
                         {message && (
                             <div
                                 className={`mt-6 rounded-xl border p-4 text-sm leading-6 ${
@@ -276,9 +263,7 @@ export default function JoinGroupPage() {
                             </div>
                         )}
 
-                        {/* Actions */}
                         <div className="mt-8 space-y-3">
-
                             <button
                                 type="button"
                                 disabled={actionLoading}
@@ -303,7 +288,6 @@ export default function JoinGroupPage() {
                             Accepting sends a join request to the group admin.
                             You won't become a member until the admin approves it.
                         </p>
-
                     </div>
                 </div>
 
@@ -312,5 +296,21 @@ export default function JoinGroupPage() {
                 </p>
             </div>
         </main>
+    );
+}
+
+export default function JoinGroupPage() {
+    return (
+        <Suspense
+            fallback={
+                <div className="flex min-h-screen items-center justify-center bg-[#f7f8fc]">
+                    <p className="font-semibold text-violet-700">
+                        Loading invitation...
+                    </p>
+                </div>
+            }
+        >
+            <JoinGroupContent />
+        </Suspense>
     );
 }

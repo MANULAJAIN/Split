@@ -4,8 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { getuserFromAccessToken } from "@/lib/auth";
 
 // For API routes
-export async function getAuthenticatedUser() {
-    const decoded = await getuserFromAccessToken();
+export async function getAuthenticatedUser(accessToken?: string | null) {
+    const decoded = await getuserFromAccessToken(accessToken);
 
     if (!decoded) {
         return null;
@@ -26,6 +26,7 @@ export async function getAuthenticatedUser() {
     return user;
 }
 
+// For protected pages
 export async function requireAuth() {
     const user = await getAuthenticatedUser();
 

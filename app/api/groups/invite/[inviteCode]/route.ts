@@ -24,6 +24,7 @@ export async function GET(
                 id: true,
                 name: true,
                 description: true,
+                initialContribution: true,
                 createdAt: true,
                 _count: {
                     select: {

@@ -305,7 +305,6 @@ export default function RegisterPage() {
                             </p>
 
                             <p className="mt-9 text-center text-xs text-slate-400">
-                                © {new Date().getFullYear()} Splitter. All rights reserved.
                             </p>
 
                         </div>

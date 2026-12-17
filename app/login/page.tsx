@@ -259,7 +259,6 @@ export default function LoginPage() {
                             </p>
 
                             <p className="mt-10 text-center text-xs text-slate-400">
-                                © {new Date().getFullYear()} Splitter. All rights reserved.
                             </p>
 
                         </div>

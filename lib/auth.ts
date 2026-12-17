@@ -75,15 +75,21 @@ export async function loginUser(userId: string, role = "USER") {
 }
 
 // Get user from access token
-export async function getuserFromAccessToken() {
 
-    const cookieStore = await cookies();
-    const accesstoken = cookieStore.get("accessToken")?.value;
+export async function getuserFromAccessToken(accessToken?: string | null) {
 
-    if (!accesstoken) return null;
+    let token = accessToken;
+
+    // If no token argument was provided, read from Next.js cookies
+    if (token === undefined) {
+        const cookieStore = await cookies();
+        token = cookieStore.get("accessToken")?.value;
+    }
+
+    if (!token) return null;
 
     try {
-        const decoded = jwt.verify(accesstoken, JWT_ACCESS_SECRET!);
+        const decoded = jwt.verify(token, JWT_ACCESS_SECRET!);
 
         if (
             typeof decoded === "string" ||
@@ -102,6 +108,7 @@ export async function getuserFromAccessToken() {
         return null;
     }
 }
+
 
 // Refresh access token
 export async function refreshAccessToken() {
